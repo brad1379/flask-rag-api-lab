@@ -7,6 +7,8 @@ def format_context_chunk(chunk):
 def build_rag_prompt(question, context_chunks):
     """Build a structured RAG prompt from a question and retrieved context."""
     # TODO: Validate that the question is not blank.
+    if question.strip() == "":
+        raise ValueError("Question cannot be blank")
     # TODO: Validate that context_chunks contains usable text.
     # TODO: Build a prompt with these sections:
     #       Instructions:
