@@ -10,11 +10,35 @@ class ModelClientError(Exception):
 
 def generate_answer(prompt, model_name=DEFAULT_MODEL_NAME, base_url=DEFAULT_BASE_URL):
     """Send the prompt to a local Ollama model and return the generated answer."""
-    # TODO: Validate that prompt is a non-empty string.
     if prompt.strip() == "":
-        raise ValueError("Prompt cannot be empty")
+        raise ModelClientError("Prompt must be a non-empty string.")
+
     # TODO: POST to {base_url}/api/generate.
     # TODO: Send model, prompt, and stream=False as JSON.
-    # TODO: Use a timeout.
-    # TODO: Raise ModelClientError for request failures, bad JSON, or missing response.
-    # TODO: Return the stripped response text.
+    try:
+        response = requests.post(
+            f"{base_url}/api/generate",
+            json={
+                "model": model_name,
+                "prompt": prompt,
+                "stream": False,
+            },
+            timeout=60,
+        )
+        response.raise_for_status()
+        data = response.json()  
+    except ValueError as error:
+        raise ModelClientError(
+            "Model returned invalid JSON"
+        ) from error
+    except Exception as exc:
+        raise ModelClientError(
+            "The local AI model service is unavailable."
+        ) from exc
+
+    answer = data.get("response", "").strip()
+
+    if not answer:
+        raise ModelClientError("Model returned a blank response.")
+
+    return answer

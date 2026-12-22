@@ -16,11 +16,31 @@ def answer_question(
     top_k=DEFAULT_TOP_K,
 ):
     """Run the full RAG workflow for a validated question."""
-    # TODO: Use provided dependencies when passed, otherwise use default helpers.
-    # TODO: Retrieve context before building the prompt.
-    # TODO: Return fallback response and do not call the model when context is empty.
-    # TODO: Build the prompt.
-    # TODO: Call the model client.
-    # TODO: Raise ModelClientError if the model answer is blank or unusable.
-    # TODO: Return formatted success response with answer and sources.
-    raise NotImplementedError("Implement answer_question().")
+    # Use the real helpers unless the tests pass in fake ones
+    if retriever is None:
+        retriever = retrieve_context
+    if prompt_builder is None:
+        prompt_builder = build_rag_prompt
+    if model_client is None:
+        model_client = generate_answer
+
+    # Step 1: find context for the question
+    context_chunks = retriever(question, top_k=top_k)
+
+    # If nothing was found, don't call the model
+    if not context_chunks:
+        return format_fallback_response(question)
+
+    # Step 2: build the prompt
+    prompt = prompt_builder(question, context_chunks)
+
+    # Step 3: ask the model
+    answer = model_client(prompt)
+
+    # Make sure the model gave back a real answer
+    if not isinstance(answer, str) or answer.strip() == "":
+        raise ModelClientError("The model returned a blank answer.")
+
+    # Step 4: return the answer with its sources
+    sources = format_sources(context_chunks)
+    return format_success_response(answer, sources)

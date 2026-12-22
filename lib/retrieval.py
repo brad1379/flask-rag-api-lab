@@ -23,7 +23,6 @@ def format_chroma_results(results):
             "distances": [[0.12]]
         }
     """
-    # TODO: Handle nested Chroma result lists.
     ids = results['ids'][0]
     documents = results['documents'][0]
     metadatas = results['metadatas'][0]
