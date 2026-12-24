@@ -13,8 +13,6 @@ def generate_answer(prompt, model_name=DEFAULT_MODEL_NAME, base_url=DEFAULT_BASE
     if prompt.strip() == "":
         raise ModelClientError("Prompt must be a non-empty string.")
 
-    # TODO: POST to {base_url}/api/generate.
-    # TODO: Send model, prompt, and stream=False as JSON.
     try:
         response = requests.post(
             f"{base_url}/api/generate",
